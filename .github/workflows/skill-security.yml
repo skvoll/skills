@@ -44,5 +44,12 @@ jobs:
 
           # Agent Scan requires the MCP consent flag in CI mode. The explicit
           # skills directory discovers only skill packages.
+          report=$(mktemp)
+          scan_status=0
           uvx --python 3.12 snyk-agent-scan@0.7.2 scan \
-            --ci --dangerously-run-mcp-servers skills/
+            --ci --dangerously-run-mcp-servers skills/ 2>&1 | tee "$report" || scan_status=$?
+          {
+            printf '### Snyk Agent Scan\n\n'
+            sed 's/^/    /' "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$scan_status"
