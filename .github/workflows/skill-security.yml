@@ -30,6 +30,7 @@ jobs:
       - name: Scan skills
         shell: bash
         env:
+          NO_COLOR: '1'
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
           if [[ -z "$SNYK_TOKEN" ]]; then
@@ -52,4 +53,10 @@ jobs:
             printf '### Snyk Agent Scan\n\n'
             sed 's/^/    /' "$report"
           } >> "$GITHUB_STEP_SUMMARY"
+          if (( scan_status != 0 )); then
+            diagnostic=$(sed -nE '/^(Scan failed:|CI \(--ci\):|error:)/{p;q;}' "$report")
+            if [[ -n "$diagnostic" ]]; then
+              printf '::error title=Snyk Agent Scan::%s\n' "${diagnostic//%/%25}"
+            fi
+          fi
           exit "$scan_status"
