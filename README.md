@@ -97,9 +97,10 @@ independently. Keep needed rules in the skill package so they apply when it runs
 
 [Snyk Agent Scan](https://github.com/snyk/agent-scan) checks skill packages on
 same-repository pull requests to `main` and on manual runs of **Skill security**.
-Add a Snyk API token as the `SNYK_TOKEN` repository Actions secret. The free tier
-has a daily scan limit. Findings and scan errors fail the check. Fork and
-Dependabot pull requests skip the scan because Actions secrets are unavailable.
+Add a Snyk personal access token or API token as the `SNYK_TOKEN` repository
+Actions secret. The free tier has a daily scan limit. Findings and scan errors
+fail the check. Fork and Dependabot pull requests skip the scan because Actions
+secrets are unavailable.
 
 ## License
 
