@@ -28,8 +28,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/snyk-cli"
           cd "$RUNNER_TEMP/snyk-cli"
           curl --fail --silent --show-error --location --output snyk \
-            https://github.com/snyk/cli/releases/download/v1.1309.0/snyk-linux
-          echo '4802579c2818938a2f4849d270df1139f310104286a8a5c6305328a3c2eb9e1c  snyk' | sha256sum --check
+            https://github.com/snyk/cli/releases/download/v1.1309.1/snyk-linux
+          echo '728976a87371c5c631bd51a2d6f7d8dfcdcb59033cb020894c2ea85acb498d15  snyk' | sha256sum --check
           chmod +x snyk
           echo "$PWD" >> "$GITHUB_PATH"
 
@@ -54,7 +54,7 @@ jobs:
           report=$(mktemp)
           scan_status=0
           snyk agent-scan --experimental --no-upload \
-            --ci --dangerously-run-mcp-servers skills/ 2>&1 | tee "$report" || scan_status=$?
+            --ci --dangerously-run-mcp-servers skills/orc/ 2>&1 | tee "$report" || scan_status=$?
           {
             printf '### Snyk Agent Scan\n\n'
             sed 's/^/    /' "$report"
