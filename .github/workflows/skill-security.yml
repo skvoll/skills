@@ -54,7 +54,7 @@ jobs:
           report=$(mktemp)
           scan_status=0
           snyk agent-scan --experimental --no-upload \
-            --ci --dangerously-run-mcp-servers skills/orc/ 2>&1 | tee "$report" || scan_status=$?
+            --ci --dangerously-run-mcp-servers skills/ 2>&1 | tee "$report" || scan_status=$?
           {
             printf '### Snyk Agent Scan\n\n'
             sed 's/^/    /' "$report"
