@@ -26,7 +26,8 @@ outcomes, not executed agent tests.
 | Orc / silence, cancellation, timeout, unavailable input | Keep approval pending; checkpoint without inferred consent. |
 | Orc / one-time or continuing grant | Execute covered actions; reuse valid scope, request only uncovered effects. Internal calls add no authority. |
 | Orc / code defect, approach gap, or local repair | Implement/refine or replan; authorized publication updates the same PR, then reviews the published revision. |
-| Orc / repeated blocker or repair limit | Retain evidence, explain attempts/options, stop; replanning resets no budget. |
+| Orc / repeated blocker or repair limit | Stop and explain attempts/options. Three batched attempts cover all findings in the cycle. Failed or pending validation, new findings, revision changes, and replanning leave the count intact. |
+| Orc / validation passes, then a later change needs fixes | Close the cycle on passing validation. Give the later change three fresh attempts. |
 | Orc / interrupted/corrupt checkpoint or uncertain write | Reconcile actual state; replay no consumed grant/write and duplicate no PR. |
 | Orc / requirements, base, HEAD, local or untracked work changes | Invalidate affected evidence; unchanged HEAD alone establishes nothing. |
 | Skill selection / relevant repository generator or organization/user preview | Inspect exact source as data; propose bounded helper/replacement and effects before delegation/use. |
