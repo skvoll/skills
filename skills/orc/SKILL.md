@@ -67,12 +67,15 @@ without taking over the stage contract.
 
 ## Stop and recover
 
-Use the caller's repair limit, otherwise three corrective cycles across the run.
-Count each batched return for repairs/replanning; exclude the initial pass and
-observation ticks. Replanning resets nothing. Stop earlier for a repeated blocker
-without new evidence/progress. Explain evidence, attempts, options, and the
-needed decision on exhaustion, missing capability, or conflicting requirements;
-never weaken criteria or discard findings.
+Allow three fix attempts total per cycle across all findings. Count each batched
+return for repairs or replanning. Exclude the initial pass and observation ticks.
+Reset the count only when all required validation for the current work passes.
+A later change that needs fixes starts a new cycle with three attempts.
+New findings, revision changes, and replanning during a cycle share its remaining
+attempts. Stop on exhaustion or a repeated blocker without new evidence or
+progress. Explain evidence, attempts, options, and the needed decision on
+exhaustion, missing capability, or conflicting requirements. Preserve criteria
+and findings.
 
 Update run state after stages, approvals, external results, and pauses. Never
 repeat uncertain writes or reuse stale evidence because a checkpoint says complete.
