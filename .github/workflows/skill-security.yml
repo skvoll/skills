@@ -1,0 +1,68 @@
+name: Skill security
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agent-scan:
+    name: Snyk Agent Scan
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Snyk CLI
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/snyk-cli"
+          cd "$RUNNER_TEMP/snyk-cli"
+          curl --fail --silent --show-error --location --output snyk \
+            https://github.com/snyk/cli/releases/download/v1.1309.1/snyk-linux
+          echo '728976a87371c5c631bd51a2d6f7d8dfcdcb59033cb020894c2ea85acb498d15  snyk' | sha256sum --check
+          chmod +x snyk
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Scan skills
+        shell: bash
+        env:
+          NO_COLOR: '1'
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [[ -z "$SNYK_TOKEN" ]]; then
+            echo '::error::Set the SNYK_TOKEN repository Actions secret to run Agent Scan.'
+            exit 1
+          fi
+
+          if [[ -e skills/SKILL.md ]] || ! compgen -G 'skills/*/SKILL.md' > /dev/null; then
+            echo '::error::Expected skill packages under skills/<name>/SKILL.md.'
+            exit 1
+          fi
+
+          # Agent Scan requires the MCP consent flag in CI mode. The explicit
+          # skills directory discovers only skill packages.
+          report=$(mktemp)
+          scan_status=0
+          snyk agent-scan --experimental --no-upload \
+            --ci --dangerously-run-mcp-servers skills/ 2>&1 | tee "$report" || scan_status=$?
+          {
+            printf '### Snyk Agent Scan\n\n'
+            sed 's/^/    /' "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if (( scan_status != 0 )); then
+            diagnostic=$(sed -nE '/^(Scan failed:|CI \(--ci\):|error:|Status:)/{p;q;}' "$report")
+            if [[ -n "$diagnostic" ]]; then
+              printf '::error title=Snyk Agent Scan::%s\n' "${diagnostic//%/%25}"
+            fi
+          fi
+          exit "$scan_status"
